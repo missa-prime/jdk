@@ -1763,11 +1763,13 @@ void C2_MacroAssembler::reduce_operation_128(BasicType typ, int opcode, XMMRegis
 
 void C2_MacroAssembler::unordered_reduce_operation_128(BasicType typ, int opcode, XMMRegister dst, XMMRegister src) {
   switch (opcode) {
-    case Op_AddReductionVF: addps(dst, src); break;
-    case Op_AddReductionVD: addpd(dst, src); break;
-    case Op_MulReductionVF: mulps(dst, src); break;
-    case Op_MulReductionVD: mulpd(dst, src); break;
-    default:                assert(false, "%s", NodeClassNames[opcode]);
+    case Op_AddReductionVHF: evaddph(dst, dst, src, Assembler::AVX_128bit); break;
+    case Op_AddReductionVF:  addps(dst, src); break;
+    case Op_AddReductionVD:  addpd(dst, src); break;
+    case Op_MulReductionVHF: evmulph(dst, dst, src, Assembler::AVX_128bit); break;
+    case Op_MulReductionVF:  mulps(dst, src); break;
+    case Op_MulReductionVD:  mulpd(dst, src); break;
+    default:                 assert(false, "%s", NodeClassNames[opcode]);
   }
 }
 
@@ -1841,11 +1843,13 @@ void C2_MacroAssembler::unordered_reduce_operation_256(BasicType typ, int opcode
   int vector_len = Assembler::AVX_256bit;
 
   switch (opcode) {
-    case Op_AddReductionVF: vaddps(dst, src1, src2, vector_len); break;
-    case Op_AddReductionVD: vaddpd(dst, src1, src2, vector_len); break;
-    case Op_MulReductionVF: vmulps(dst, src1, src2, vector_len); break;
-    case Op_MulReductionVD: vmulpd(dst, src1, src2, vector_len); break;
-    default:                assert(false, "%s", NodeClassNames[opcode]);
+    case Op_AddReductionVHF: evaddph(dst, src1, src2, vector_len); break;
+    case Op_AddReductionVF:  vaddps(dst, src1, src2, vector_len); break;
+    case Op_AddReductionVD:  vaddpd(dst, src1, src2, vector_len); break;
+    case Op_MulReductionVHF: evmulph(dst, src1, src2, vector_len); break;
+    case Op_MulReductionVF:  vmulps(dst, src1, src2, vector_len); break;
+    case Op_MulReductionVD:  vmulpd(dst, src1, src2, vector_len); break;
+    default:                 assert(false, "%s", NodeClassNames[opcode]);
   }
 }
 
@@ -1877,6 +1881,11 @@ void C2_MacroAssembler::unordered_reduce_fp(int opcode, int vlen,
                                             XMMRegister dst, XMMRegister src,
                                             XMMRegister vtmp1, XMMRegister vtmp2) {
   switch (opcode) {
+    case Op_AddReductionVHF:
+    case Op_MulReductionVHF:
+      unorderedReduceHF(opcode, vlen, dst, src, vtmp1, vtmp2);
+      break;
+
     case Op_AddReductionVF:
     case Op_MulReductionVF:
       unorderedReduceF(opcode, vlen, dst, src, vtmp1, vtmp2);
@@ -2012,6 +2021,30 @@ void C2_MacroAssembler::reduceD(int opcode, int vlen, XMMRegister dst, XMMRegist
       break;
     case 8:
       reduce8D(opcode, dst, src, vtmp1, vtmp2);
+      break;
+    default: assert(false, "wrong vector length");
+  }
+}
+
+void C2_MacroAssembler::unorderedReduceHF(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
+  switch (vlen) {
+    case 2:
+      assert(vtmp1 == xnoreg, "");
+      assert(vtmp2 == xnoreg, "");
+      unorderedReduce2HF(opcode, dst, src);
+      break;
+    case 4:
+      assert(vtmp2 == xnoreg, "");
+      unorderedReduce4HF(opcode, dst, src, vtmp1);
+      break;
+    case 8:
+      unorderedReduce8HF(opcode, dst, src, vtmp1, vtmp2);
+      break;
+    case 16:
+      unorderedReduce16HF(opcode, dst, src, vtmp1, vtmp2);
+      break;
+    case 32:
+      unorderedReduce32HF(opcode, dst, src, vtmp1, vtmp2);
       break;
     default: assert(false, "wrong vector length");
   }
@@ -2295,6 +2328,35 @@ void C2_MacroAssembler::reduce32HF(int opcode, XMMRegister dst, XMMRegister src,
   reduce16HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
   vextractf64x4_high(vtmp3, src);
   reduce16HF(opcode, dst, vtmp3, vtmp1, vtmp2, vtmp3);
+}
+
+void C2_MacroAssembler::unorderedReduce2HF(int opcode, XMMRegister dst, XMMRegister src) {
+  pshuflw(dst, src, 0x1);
+  reduce_operation_128(T_SHORT, opcode, dst, src);
+}
+
+void C2_MacroAssembler::unorderedReduce4HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp) {
+  pshuflw(vtmp, src, 0xE);
+  unordered_reduce_operation_128(T_SHORT, opcode, vtmp, src);
+  unorderedReduce2HF(opcode, dst, vtmp);
+}
+
+void C2_MacroAssembler::unorderedReduce8HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
+  pshufd(vtmp1, src, 0xE);
+  unordered_reduce_operation_128(T_SHORT, opcode, vtmp1, src);
+  unorderedReduce4HF(opcode, dst, vtmp1, vtmp2);
+}
+
+void C2_MacroAssembler::unorderedReduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
+  vextractf128_high(vtmp2, src);
+  unordered_reduce_operation_128(T_SHORT, opcode, vtmp2, src);
+  unorderedReduce8HF(opcode, dst, vtmp2, vtmp1, vtmp2);
+}
+
+void C2_MacroAssembler::unorderedReduce32HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
+  vextractf64x4_high(vtmp2, src);
+  unordered_reduce_operation_256(T_SHORT, opcode, vtmp2, vtmp2, src);
+  unorderedReduce16HF(opcode, dst, vtmp2, vtmp1, vtmp2);
 }
 
 void C2_MacroAssembler::reduce2F(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp) {
