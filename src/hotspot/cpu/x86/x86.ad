@@ -3050,8 +3050,6 @@ bool Matcher::match_rule_supported(int opcode) {
       break;
     case Op_MaxHF:
     case Op_MinHF:
-    case Op_AddReductionVHF:
-    case Op_MulReductionVHF:
       if (!VM_Version::supports_avx512vlbw()) {
         return false;
       }  // fallthrough
@@ -3293,9 +3291,11 @@ bool Matcher::match_rule_supported_vector(int opcode, int vlen, BasicType bt) {
         return false;
       }
     case Op_AddVHF:
+    case Op_AddReductionVHF:
     case Op_DivVHF:
     case Op_FmaVHF:
     case Op_MulVHF:
+    case Op_MulReductionVHF:
     case Op_SubVHF:
     case Op_SqrtVHF:
       if (size_in_bits < 512 && !VM_Version::supports_avx512vl()) {

@@ -459,7 +459,7 @@ public class TestFloat16VectorOperations {
     @Test
     @Warmup(50)
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, " >0 "},
-        applyIfCPUFeature = {"sve", "true"})
+        applyIfCPUFeatureOr = {"avx512_fp16", "true", "sve", "true"})
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, " >0 "},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"})
     public short vectorAddReductionFloat16() {
@@ -481,6 +481,8 @@ public class TestFloat16VectorOperations {
 
     @Test
     @Warmup(50)
+    @IR(counts = {IRNode.MUL_REDUCTION_VHF, " >0 "},
+        applyIfCPUFeature = {"avx512_fp16", "true"})
     @IR(counts = {IRNode.MUL_REDUCTION_VHF, " >0 "},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
         applyIf = {"MaxVectorSize", "<=16"})
@@ -563,7 +565,7 @@ public class TestFloat16VectorOperations {
     @Test
     @Warmup(50)
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, " =0 "},
-        applyIfCPUFeature = {"sve", "true"})
+        applyIfCPUFeatureOr = {"avx512_fp16", "true", "sve", "true"})
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, " =0 "},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"})
     public Float16 vectorAddReductionFloat16NotVectorized() {
@@ -585,6 +587,8 @@ public class TestFloat16VectorOperations {
 
     @Test
     @Warmup(50)
+    @IR(counts = {IRNode.MUL_REDUCTION_VHF, " =0 "},
+        applyIfCPUFeature = {"avx512_fp16", "true"})
     @IR(counts = {IRNode.MUL_REDUCTION_VHF, " =0 "},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
         applyIf = {"MaxVectorSize", "<=16"})

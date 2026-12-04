@@ -2656,7 +2656,7 @@ public class TestReductions {
     // ---------float16***Simple ------------------------------------------------------------
     @Test
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
-        applyIfCPUFeature = {"sve", "true"},
+        applyIfCPUFeatureOr = {"avx512_fp16", "true", "sve", "true"},
         applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
@@ -2673,6 +2673,9 @@ public class TestReductions {
 
     @Test
     @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
+        applyIfCPUFeature = {"avx512_fp16", "true"},
+        applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
+    @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
         applyIfAnd = {"AutoVectorizationOverrideProfitability", "> 0", "MaxVectorSize", "<=16"})
     @IR(failOn = IRNode.MUL_REDUCTION_VHF,
@@ -2688,7 +2691,7 @@ public class TestReductions {
     // ---------float16***DotProduct ------------------------------------------------------------
     @Test
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
-        applyIfCPUFeature = {"sve", "true"},
+        applyIfCPUFeatureOr = {"avx512_fp16", "true", "sve", "true"},
         applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
@@ -2706,6 +2709,9 @@ public class TestReductions {
 
     @Test
     @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
+        applyIfCPUFeature = {"avx512_fp16", "true"},
+        applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
+    @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
         applyIfAnd = {"AutoVectorizationOverrideProfitability", "> 0", "MaxVectorSize", "<=16"})
     @IR(failOn = IRNode.MUL_REDUCTION_VHF,
@@ -2722,7 +2728,7 @@ public class TestReductions {
     // ---------float16***Big ------------------------------------------------------------
     @Test
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
-        applyIfCPUFeature = {"sve", "true"},
+        applyIfCPUFeatureOr = {"avx512_fp16", "true", "sve", "true"},
         applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
     @IR(counts = {IRNode.ADD_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
@@ -2742,6 +2748,9 @@ public class TestReductions {
     }
 
     @Test
+    @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
+        applyIfCPUFeature = {"avx512_fp16", "true"},
+        applyIf = {"AutoVectorizationOverrideProfitability", "> 0"})
     @IR(counts = {IRNode.MUL_REDUCTION_VHF, "> 0"},
         applyIfCPUFeatureAnd = {"fphp", "true", "asimdhp", "true"},
         applyIfAnd = {"AutoVectorizationOverrideProfitability", "> 0", "MaxVectorSize", "<=16"})
