@@ -1686,76 +1686,78 @@ void C2_MacroAssembler::load_iota_indices(XMMRegister dst, int vlen_in_bytes, Ba
   load_vector(T_BYTE, dst, addr, vlen_in_bytes);
 }
 
-// Reductions for vectors of bytes, shorts, ints, longs, floats, and doubles.
+// Reductions for vectors of bytes, shorts, ints, longs, half floats, floats, and doubles.
 
 void C2_MacroAssembler::reduce_operation_128(BasicType typ, int opcode, XMMRegister dst, XMMRegister src) {
   int vector_len = Assembler::AVX_128bit;
 
   switch (opcode) {
-    case Op_AndReductionV:  pand(dst, src); break;
-    case Op_OrReductionV:   por (dst, src); break;
-    case Op_XorReductionV:  pxor(dst, src); break;
+    case Op_AndReductionV:   pand(dst, src); break;
+    case Op_OrReductionV:    por (dst, src); break;
+    case Op_XorReductionV:   pxor(dst, src); break;
     case Op_MinReductionV:
       switch (typ) {
-        case T_BYTE:        pminsb(dst, src); break;
-        case T_SHORT:       pminsw(dst, src); break;
-        case T_INT:         pminsd(dst, src); break;
-        case T_LONG:        assert(UseAVX > 2, "required");
-                            vpminsq(dst, dst, src, Assembler::AVX_128bit); break;
-        default:            assert(false, "wrong type");
+        case T_BYTE:         pminsb(dst, src); break;
+        case T_SHORT:        pminsw(dst, src); break;
+        case T_INT:          pminsd(dst, src); break;
+        case T_LONG:         assert(UseAVX > 2, "required");
+                             vpminsq(dst, dst, src, Assembler::AVX_128bit); break;
+        default:             assert(false, "wrong type");
       }
       break;
     case Op_MaxReductionV:
       switch (typ) {
-        case T_BYTE:        pmaxsb(dst, src); break;
-        case T_SHORT:       pmaxsw(dst, src); break;
-        case T_INT:         pmaxsd(dst, src); break;
-        case T_LONG:        assert(UseAVX > 2, "required");
-                            vpmaxsq(dst, dst, src, Assembler::AVX_128bit); break;
-        default:            assert(false, "wrong type");
+        case T_BYTE:         pmaxsb(dst, src); break;
+        case T_SHORT:        pmaxsw(dst, src); break;
+        case T_INT:          pmaxsd(dst, src); break;
+        case T_LONG:         assert(UseAVX > 2, "required");
+                             vpmaxsq(dst, dst, src, Assembler::AVX_128bit); break;
+        default:             assert(false, "wrong type");
       }
       break;
     case Op_UMinReductionV:
       switch (typ) {
-        case T_BYTE:        vpminub(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_SHORT:       vpminuw(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_INT:         vpminud(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_LONG:        evpminuq(dst, k0, dst, src, true, Assembler::AVX_128bit); break;
-        default:            assert(false, "wrong type");
+        case T_BYTE:         vpminub(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_SHORT:        vpminuw(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_INT:          vpminud(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_LONG:         evpminuq(dst, k0, dst, src, true, Assembler::AVX_128bit); break;
+        default:             assert(false, "wrong type");
       }
       break;
     case Op_UMaxReductionV:
       switch (typ) {
-        case T_BYTE:        vpmaxub(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_SHORT:       vpmaxuw(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_INT:         vpmaxud(dst, dst, src, Assembler::AVX_128bit); break;
-        case T_LONG:        evpmaxuq(dst, k0, dst, src, true, Assembler::AVX_128bit); break;
-        default:            assert(false, "wrong type");
+        case T_BYTE:         vpmaxub(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_SHORT:        vpmaxuw(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_INT:          vpmaxud(dst, dst, src, Assembler::AVX_128bit); break;
+        case T_LONG:         evpmaxuq(dst, k0, dst, src, true, Assembler::AVX_128bit); break;
+        default:             assert(false, "wrong type");
       }
       break;
-    case Op_AddReductionVF: addss(dst, src); break;
-    case Op_AddReductionVD: addsd(dst, src); break;
+    case Op_AddReductionVHF: vaddsh(dst, dst, src); break;
+    case Op_AddReductionVF:  addss(dst, src); break;
+    case Op_AddReductionVD:  addsd(dst, src); break;
     case Op_AddReductionVI:
       switch (typ) {
-        case T_BYTE:        paddb(dst, src); break;
-        case T_SHORT:       paddw(dst, src); break;
-        case T_INT:         paddd(dst, src); break;
-        default:            assert(false, "wrong type");
+        case T_BYTE:         paddb(dst, src); break;
+        case T_SHORT:        paddw(dst, src); break;
+        case T_INT:          paddd(dst, src); break;
+        default:             assert(false, "wrong type");
       }
       break;
-    case Op_AddReductionVL: paddq(dst, src); break;
-    case Op_MulReductionVF: mulss(dst, src); break;
-    case Op_MulReductionVD: mulsd(dst, src); break;
+    case Op_AddReductionVL:  paddq(dst, src); break;
+    case Op_MulReductionVHF: vmulsh(dst, dst, src); break;
+    case Op_MulReductionVF:  mulss(dst, src); break;
+    case Op_MulReductionVD:  mulsd(dst, src); break;
     case Op_MulReductionVI:
       switch (typ) {
-        case T_SHORT:       pmullw(dst, src); break;
-        case T_INT:         pmulld(dst, src); break;
-        default:            assert(false, "wrong type");
+        case T_SHORT:        pmullw(dst, src); break;
+        case T_INT:          pmulld(dst, src); break;
+        default:             assert(false, "wrong type");
       }
       break;
-    case Op_MulReductionVL: assert(UseAVX > 2, "required");
-                            evpmullq(dst, dst, src, vector_len); break;
-    default:                assert(false, "wrong opcode");
+    case Op_MulReductionVL:  assert(UseAVX > 2, "required");
+                             evpmullq(dst, dst, src, vector_len); break;
+    default:                 assert(false, "wrong opcode");
   }
 }
 
@@ -1849,8 +1851,14 @@ void C2_MacroAssembler::unordered_reduce_operation_256(BasicType typ, int opcode
 
 void C2_MacroAssembler::reduce_fp(int opcode, int vlen,
                                   XMMRegister dst, XMMRegister src,
-                                  XMMRegister vtmp1, XMMRegister vtmp2) {
+                                  XMMRegister vtmp1, XMMRegister vtmp2,
+                                  XMMRegister vtmp3) {
   switch (opcode) {
+    case Op_AddReductionVHF:
+    case Op_MulReductionVHF:
+      reduceHF(opcode, vlen, dst, src, vtmp1, vtmp2, vtmp3);
+      break;
+
     case Op_AddReductionVF:
     case Op_MulReductionVF:
       reduceF(opcode, vlen, dst, src, vtmp1, vtmp2);
@@ -1943,6 +1951,32 @@ void C2_MacroAssembler::reduceL(int opcode, int vlen,
     case 4: reduce4L(opcode, dst, src1, src2, vtmp1, vtmp2); break;
     case 8: reduce8L(opcode, dst, src1, src2, vtmp1, vtmp2); break;
 
+    default: assert(false, "wrong vector length");
+  }
+}
+
+void C2_MacroAssembler::reduceHF(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3) {
+  switch (vlen) {
+    case 2:
+      assert(vtmp2 == xnoreg, "");
+      assert(vtmp3 == xnoreg, "");
+      reduce2HF(opcode, dst, src, vtmp1);
+      break;
+    case 4:
+      assert(vtmp2 == xnoreg, "");
+      assert(vtmp3 == xnoreg, "");
+      reduce4HF(opcode, dst, src, vtmp1);
+      break;
+    case 8:
+      assert(vtmp3 == xnoreg, "");
+      reduce8HF(opcode, dst, src, vtmp1, vtmp2);
+      break;
+    case 16:
+      reduce16HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
+      break;
+    case 32:
+      reduce32HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
+      break;
     default: assert(false, "wrong vector length");
   }
 }
@@ -2229,6 +2263,38 @@ void C2_MacroAssembler::genmask(KRegister dst, Register len, Register temp) {
   mov64(temp, -1L);
   bzhiq(temp, temp, len);
   kmovql(dst, temp);
+}
+
+void C2_MacroAssembler::reduce2HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp) {
+  reduce_operation_128(T_SHORT, opcode, dst, src);
+  pshuflw(vtmp, src, 0x1);
+  reduce_operation_128(T_SHORT, opcode, dst, vtmp);
+}
+
+void C2_MacroAssembler::reduce4HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp) {
+  reduce2HF(opcode, dst, src, vtmp);
+  pshufd(vtmp, src, 0x1);
+  reduce2HF(opcode, dst, vtmp, vtmp);
+}
+
+void C2_MacroAssembler::reduce8HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
+  reduce4HF(opcode, dst, src, vtmp1);
+  pshufd(vtmp2, src, 0x2);
+  reduce2HF(opcode, dst, vtmp2, vtmp1);
+  pshufd(vtmp2, src, 0x3);
+  reduce2HF(opcode, dst, vtmp2, vtmp1);
+}
+
+void C2_MacroAssembler::reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3) {
+  reduce8HF(opcode, dst, src, vtmp1, vtmp2);
+  vextractf128_high(vtmp3, src);
+  reduce8HF(opcode, dst, vtmp3, vtmp1, vtmp2);
+}
+
+void C2_MacroAssembler::reduce32HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3) {
+  reduce16HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
+  vextractf64x4_high(vtmp3, src);
+  reduce16HF(opcode, dst, vtmp3, vtmp1, vtmp2, vtmp3);
 }
 
 void C2_MacroAssembler::reduce2F(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp) {

@@ -167,7 +167,8 @@ public:
   // dst = reduce(op, src2) using vtmp as temps
   void reduce_fp(int opcode, int vlen,
                  XMMRegister dst, XMMRegister src,
-                 XMMRegister vtmp1, XMMRegister vtmp2 = xnoreg);
+                 XMMRegister vtmp1, XMMRegister vtmp2 = xnoreg,
+                 XMMRegister vtmp3 = xnoreg);
   void unordered_reduce_fp(int opcode, int vlen,
                            XMMRegister dst, XMMRegister src,
                            XMMRegister vtmp1 = xnoreg, XMMRegister vtmp2 = xnoreg);
@@ -181,6 +182,7 @@ public:
                           XMMRegister dst, XMMRegister src,
                           XMMRegister tmp, XMMRegister atmp, XMMRegister btmp, XMMRegister xmm_0, XMMRegister xmm_1 = xnoreg);
  private:
+  void reduceHF(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3);
   void reduceF(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
   void reduceD(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
   void unorderedReduceF(int opcode, int vlen, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
@@ -212,6 +214,13 @@ public:
   void reduce2L(int opcode, Register dst, Register src1, XMMRegister src2, XMMRegister vtmp1, XMMRegister vtmp2);
   void reduce4L(int opcode, Register dst, Register src1, XMMRegister src2, XMMRegister vtmp1, XMMRegister vtmp2);
   void reduce8L(int opcode, Register dst, Register src1, XMMRegister src2, XMMRegister vtmp1, XMMRegister vtmp2);
+
+  // Half Float Reduction
+  void reduce2HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp);
+  void reduce4HF (int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp);
+  void reduce8HF (int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
+  void reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3);
+  void reduce32HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3);
 
   // Float Reduction
   void reduce2F (int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp);

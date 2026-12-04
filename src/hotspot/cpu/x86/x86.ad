@@ -3054,8 +3054,10 @@ bool Matcher::match_rule_supported(int opcode) {
         return false;
       }  // fallthrough
     case Op_AddHF:
+    case Op_AddReductionVHF:
     case Op_DivHF:
     case Op_MulHF:
+    case Op_MulReductionVHF:
     case Op_ReinterpretS2HF:
     case Op_ReinterpretHF2S:
     case Op_SubHF:
@@ -19120,6 +19122,64 @@ instruct reductionL_avx512dq(rRegL dst, rRegL src1, vec src2, vec vtmp1, vec vtm
     int opcode = this->ideal_Opcode();
     int vlen = Matcher::vector_length(this, $src2);
     __ reduceL(opcode, vlen, $dst$$Register, $src1$$Register, $src2$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister);
+  %}
+  ins_pipe( pipe_slow );
+%}
+
+// =======================Half Float Reduction==========================================
+
+instruct reductionHF64(regF dst, vec src, vec vtmp) %{
+  predicate(n->as_Reduction()->requires_strict_order() && Matcher::vector_length(n->in(2)) <= 4); // src
+  match(Set dst (AddReductionVHF dst src));
+  match(Set dst (MulReductionVHF dst src));
+  effect(TEMP dst, TEMP vtmp);
+  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp as TEMP" %}
+  ins_encode %{
+    int opcode = this->ideal_Opcode();
+    int vlen = Matcher::vector_length(this, $src);
+    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp$$XMMRegister);
+  %}
+  ins_pipe( pipe_slow );
+%}
+
+instruct reduction8HF(regF dst, vec src, vec vtmp1, vec vtmp2) %{
+  predicate(n->as_Reduction()->requires_strict_order() && Matcher::vector_length(n->in(2)) == 8); // src
+  match(Set dst (AddReductionVHF dst src));
+  match(Set dst (MulReductionVHF dst src));
+  effect(TEMP dst, TEMP vtmp1, TEMP vtmp2);
+  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp1, $vtmp2 as TEMP" %}
+  ins_encode %{
+    int opcode = this->ideal_Opcode();
+    int vlen = Matcher::vector_length(this, $src);
+    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister);
+  %}
+  ins_pipe( pipe_slow );
+%}
+
+instruct reduction16HF(regF dst, vec src, vec vtmp1, vec vtmp2, vec vtmp3) %{
+  predicate(n->as_Reduction()->requires_strict_order() && Matcher::vector_length(n->in(2)) == 16); // src
+  match(Set dst (AddReductionVHF dst src));
+  match(Set dst (MulReductionVHF dst src));
+  effect(TEMP dst, TEMP vtmp1, TEMP vtmp2, TEMP vtmp3);
+  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp1, $vtmp2, $vtmp3 as TEMP" %}
+  ins_encode %{
+    int opcode = this->ideal_Opcode();
+    int vlen = Matcher::vector_length(this, $src);
+    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister, $vtmp3$$XMMRegister);
+  %}
+  ins_pipe( pipe_slow );
+%}
+
+instruct reduction32HF(regF dst, legVec src, legVec vtmp1, legVec vtmp2, legVec vtmp3) %{
+  predicate(n->as_Reduction()->requires_strict_order() && Matcher::vector_length(n->in(2)) == 32); // src
+  match(Set dst (AddReductionVHF dst src));
+  match(Set dst (MulReductionVHF dst src));
+  effect(TEMP dst, TEMP vtmp1, TEMP vtmp2, TEMP vtmp3);
+  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp1, $vtmp2, $vtmp3 as TEMP" %}
+  ins_encode %{
+    int opcode = this->ideal_Opcode();
+    int vlen = Matcher::vector_length(this, $src);
+    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister, $vtmp3$$XMMRegister);
   %}
   ins_pipe( pipe_slow );
 %}
