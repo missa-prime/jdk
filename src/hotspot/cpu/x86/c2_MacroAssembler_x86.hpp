@@ -220,7 +220,7 @@ public:
   void reduce2HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp);
   void reduce4HF (int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp);
   void reduce8HF (int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
-  void reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3);
+  void reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2);
   void reduce32HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3);
 
   // Unordered Half Float Reduction

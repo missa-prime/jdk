@@ -19156,16 +19156,16 @@ instruct reduction8HF(regF dst, vec src, vec vtmp1, vec vtmp2) %{
   ins_pipe( pipe_slow );
 %}
 
-instruct reduction16HF(regF dst, vec src, vec vtmp1, vec vtmp2, vec vtmp3) %{
+instruct reduction16HF(regF dst, vec src, vec vtmp1, vec vtmp2) %{
   predicate(n->as_Reduction()->requires_strict_order() && Matcher::vector_length(n->in(2)) == 16); // src
   match(Set dst (AddReductionVHF dst src));
   match(Set dst (MulReductionVHF dst src));
-  effect(TEMP dst, TEMP vtmp1, TEMP vtmp2, TEMP vtmp3);
-  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp1, $vtmp2, $vtmp3 as TEMP" %}
+  effect(TEMP dst, TEMP vtmp1, TEMP vtmp2);
+  format %{ "vector_reduction_half_float $dst,$src ; using $vtmp1, $vtmp2 as TEMP" %}
   ins_encode %{
     int opcode = this->ideal_Opcode();
     int vlen = Matcher::vector_length(this, $src);
-    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister, $vtmp3$$XMMRegister);
+    __ reduce_fp(opcode, vlen, $dst$$XMMRegister, $src$$XMMRegister, $vtmp1$$XMMRegister, $vtmp2$$XMMRegister);
   %}
   ins_pipe( pipe_slow );
 %}

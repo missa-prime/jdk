@@ -1981,7 +1981,8 @@ void C2_MacroAssembler::reduceHF(int opcode, int vlen, XMMRegister dst, XMMRegis
       reduce8HF(opcode, dst, src, vtmp1, vtmp2);
       break;
     case 16:
-      reduce16HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
+      assert(vtmp3 == xnoreg, "");
+      reduce16HF(opcode, dst, src, vtmp1, vtmp2);
       break;
     case 32:
       reduce32HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
@@ -2312,22 +2313,20 @@ void C2_MacroAssembler::reduce4HF(int opcode, XMMRegister dst, XMMRegister src, 
 
 void C2_MacroAssembler::reduce8HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
   reduce4HF(opcode, dst, src, vtmp1);
-  pshufd(vtmp2, src, 0x2);
-  reduce2HF(opcode, dst, vtmp2, vtmp1);
-  pshufd(vtmp2, src, 0x3);
-  reduce2HF(opcode, dst, vtmp2, vtmp1);
+  pshufd(vtmp2, src, 0xE);
+  reduce4HF(opcode, dst, vtmp2, vtmp1);
 }
 
-void C2_MacroAssembler::reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3) {
+void C2_MacroAssembler::reduce16HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2) {
   reduce8HF(opcode, dst, src, vtmp1, vtmp2);
-  vextractf128_high(vtmp3, src);
-  reduce8HF(opcode, dst, vtmp3, vtmp1, vtmp2);
+  vextractf128_high(vtmp2, src);
+  reduce8HF(opcode, dst, vtmp2, vtmp1, vtmp2);
 }
 
 void C2_MacroAssembler::reduce32HF(int opcode, XMMRegister dst, XMMRegister src, XMMRegister vtmp1, XMMRegister vtmp2, XMMRegister vtmp3) {
-  reduce16HF(opcode, dst, src, vtmp1, vtmp2, vtmp3);
+  reduce16HF(opcode, dst, src, vtmp1, vtmp2);
   vextractf64x4_high(vtmp3, src);
-  reduce16HF(opcode, dst, vtmp3, vtmp1, vtmp2, vtmp3);
+  reduce16HF(opcode, dst, vtmp3, vtmp1, vtmp2);
 }
 
 void C2_MacroAssembler::unorderedReduce2HF(int opcode, XMMRegister dst, XMMRegister src) {
