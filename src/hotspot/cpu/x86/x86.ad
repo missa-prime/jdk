@@ -3259,6 +3259,12 @@ static inline bool is_pop_count_instr_target(BasicType bt) {
 }
 
 bool Matcher::match_rule_supported_auto_vectorization(int opcode, int vlen, BasicType bt) {
+  switch (opcode) {
+    case Op_AddReductionVHF:
+    case Op_MulReductionVHF:
+      // Rely on baseline FP16 ordered reduction logic for better performance
+      return false;
+  }
   return match_rule_supported_vector(opcode, vlen, bt);
 }
 
@@ -19184,7 +19190,6 @@ instruct reduction32HF(regF dst, vec src, vec vtmp1, vec vtmp2, vec vtmp3) %{
   ins_pipe( pipe_slow );
 %}
 
-
 instruct unordered_reduction2HF(regF dst, regF src1, vec src2) %{
   // Non-strictly ordered floating-point add/mul reduction for half floats. This rule is
   // intended for the VectorAPI (which allows for non-strictly ordered add/mul reduction).
@@ -19313,7 +19318,6 @@ instruct reduction16F(regF dst, legVec src, legVec vtmp1, legVec vtmp2) %{
   %}
   ins_pipe( pipe_slow );
 %}
-
 
 instruct unordered_reduction2F(regF dst, regF src1, vec src2) %{
   // Non-strictly ordered floating-point add/mul reduction for floats. This rule is
